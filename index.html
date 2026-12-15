@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<!-- FeatMode project page. -->
+<!-- Planned URL (assumption, not confirmed): https://genintel.github.io/FeatMode/ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FeatMode: Conditional Distillation of Visual Representations</title>
+  <meta name="description" content="FeatMode distills complementary vision teachers into one conditional student. A compact mode embedding per teacher selects the representation, and per task the embedding is optimized.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="wordmark" href="#top"><span>Feat</span>Mode</a>
+    <nav><a href="#idea">Idea</a><a href="#method">Method</a><a href="#explore">Explore</a><a href="#results">Results</a><a href="#video">Video</a><a href="#bibtex">BibTeX</a></nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="titleblock">
+  <div class="wrap">
+    <h1><span class="fm">FeatMode</span><span class="sub">Conditional Distillation of Visual Representations</span></h1>
+    <p class="authors"><a href="https://odunkel.github.io/">Olaf Dünkel</a><sup>1</sup>, <a href="https://arnike.github.io/">Nikita Araslanov</a><sup>2</sup>, <a href="https://people.mpi-inf.mpg.de/~theobalt/">Christian Theobalt</a><sup>1</sup>, <a href="https://chrirupp.github.io/">Christian Rupprecht</a><sup>2</sup>, <a href="https://genintel.de/">Adam Kortylewski</a><sup>3</sup></p>
+    <p class="affils"><span><sup>1</sup>Max Planck Institute for Informatics, Saarland Informatics Campus</span><span><sup>2</sup>University of Oxford</span><span><sup>3</sup>University of Freiburg</span></p>
+    <div class="chips">
+      <span class="chip off" title="The arXiv version is not out yet"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5z"/></svg>Paper (arXiv, coming soon)</span>
+      <span class="chip off" title="Not public yet"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5zM12 11v5.2l-2-2-1 1 3.7 3.8 3.8-3.8-1.1-1-1.9 2V11z"/></svg>PDF + Supp. (coming soon)</span>
+      <a class="chip" href="#video"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Video</a>
+      <a class="chip" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></svg>BibTeX</a>
+    </div>
+    <p class="tldr">TL;DR: FeatMode is a student that captures various representations conditioned on a compact mode embedding, which can be optimized for a new task.</p>
+  </div>
+</section>
+
+<section class="teaser" aria-label="Overview figure">
+  <div class="wrap teaser-wrap">
+    <figure class="teaser-card">
+<!--TEASER_SVG-->
+<svg class="tz" id="teaserSvg" viewBox="11.6 1.5 790.8 563" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="tzTitle tzDesc">
+<title id="tzTitle">FeatMode overview (Fig. 1)</title>
+<desc id="tzDesc">A frozen backbone (DINOv3) feeds four layers into a feature aggregator, which is conditioned on a mode embedding z and outputs task-specific features. Below, the mode embedding space holds the teacher embeddings of DINOv3-L (semantics), VGGT-Omega (geometry), SigLIP2-L (language) and DIY-SC (correspondence) in its four corners, and the mode embedding z of one conditional student in the centre is optimized towards them.</desc>
+<defs><clipPath id="tzThumbClip"><rect x="52" y="8" width="90" height="60" rx="8.8"/></clipPath><clipPath id="tzPanelClip"><rect x="16" y="226" width="782" height="281" rx="7"/></clipPath></defs>
+<g class="tz-pipe">
+<g clip-path="url(#tzThumbClip)"><rect x="52" y="8" width="90" height="60" fill="#E3EEF8"/><circle cx="118.6" cy="26" r="8.1" fill="#F2C46D"/><path d="M46.6,68 L88.9,32 L131.2,68Z" fill="#B9D7C6"/><path d="M83.5,68 L116.8,42.8 L150.1,68Z" fill="#8DBFA5"/></g>
+<rect x="52" y="8" width="90" height="60" rx="8.8" fill="none" stroke="#A9ADB3" stroke-width="2.8"/>
+<g fill="#606060" stroke="#606060"><line x1="146.00" y1="38.00" x2="220.72" y2="38.00" stroke-width="2.1" fill="none"/><path stroke="none" d="M227.50,38.00 L216.20,43.30 L220.49,38.00 L216.20,32.70Z"/></g>
+<rect x="227.5" y="10" width="359" height="56" rx="7" fill="#F4F4F2" stroke="#9A9A9A" stroke-width="1.76"/>
+<text class="tz-fs" x="407" y="44.5" text-anchor="middle" fill="#2B2B2B">Frozen backbone (DINOv3)</text>
+<g fill="#606060" stroke="#606060"><line x1="275.00" y1="66.00" x2="275.00" y2="105.22" stroke-width="2.1" fill="none"/><path stroke="none" d="M275.00,112.00 L269.70,100.70 L275.00,104.99 L280.30,100.70Z"/></g>
+<g fill="#606060" stroke="#606060"><line x1="363.00" y1="66.00" x2="363.00" y2="105.22" stroke-width="2.1" fill="none"/><path stroke="none" d="M363.00,112.00 L357.70,100.70 L363.00,104.99 L368.30,100.70Z"/></g>
+<g fill="#606060" stroke="#606060"><line x1="451.00" y1="66.00" x2="451.00" y2="105.22" stroke-width="2.1" fill="none"/><path stroke="none" d="M451.00,112.00 L445.70,100.70 L451.00,104.99 L456.30,100.70Z"/></g>
+<g fill="#606060" stroke="#606060"><line x1="539.00" y1="66.00" x2="539.00" y2="105.22" stroke-width="2.1" fill="none"/><path stroke="none" d="M539.00,112.00 L533.70,100.70 L539.00,104.99 L544.30,100.70Z"/></g>
+<rect class="tz-agg" x="227.5" y="112" width="359" height="56" rx="7" fill="#fff" stroke="#555555" stroke-width="2.47"/>
+<text class="tz-fs" x="407" y="147.5" text-anchor="middle" font-weight="700" fill="#2B2B2B">Feature aggregator</text>
+<path d="M0.00,-14.50 L3.55,-4.89 L13.79,-4.48 L5.74,1.87 L8.52,11.73 L0.00,6.04 L-8.52,11.73 L-5.74,1.87 L-13.79,-4.48 L-3.55,-4.89Z" transform="translate(97 140)" fill="#6C4AB6" stroke="#fff" stroke-width="1.76"/>
+<text class="tz-s" x="97" y="172" text-anchor="middle" fill="#6C4AB6">mode emb.</text>
+<g fill="#6C4AB6" stroke="#6C4AB6"><line x1="122.00" y1="140.00" x2="220.72" y2="140.00" stroke-width="2.1" fill="none"/><path stroke="none" d="M227.50,140.00 L216.20,145.30 L220.49,140.00 L216.20,134.70Z"/></g>
+<text class="tz-s" x="174.75" y="129.5" text-anchor="middle" fill="#6C4AB6" font-style="italic">z</text>
+<circle class="tz-pulse tz-pulse-z" cx="124" cy="140" r="5.5" fill="#6C4AB6"/>
+<g fill="#606060" stroke="#606060"><line x1="586.50" y1="140.00" x2="642.22" y2="140.00" stroke-width="2.1" fill="none"/><path stroke="none" d="M649.00,140.00 L637.70,145.30 L641.99,140.00 L637.70,134.70Z"/></g>
+<circle class="tz-pulse tz-pulse-out" cx="589" cy="140" r="5.5" fill="#606060"/>
+<text class="tz-s" x="718" y="45" text-anchor="middle" fill="#2B2B2B">Task-specific</text>
+<text class="tz-s" x="718" y="70" text-anchor="middle" fill="#2B2B2B">features</text>
+<g class="tz-stack">
+<g class="tz-sheet" data-i="3" data-t="siglip2_l" style="--c22:#D6D6D6;--c60:#8F8F8F;--c80:#696969;--c100:#444444;--c08:#F0F0F0;--c30:#C7C7C7;--c45:#ABABAB;--lift:31px"><rect x="686" y="92" width="62" height="62" class="tz-sheet-bg"/><path d="M701.5,92 V154 M717.0,92 V154 M732.5,92 V154 M686,138.5 H748 M686,123.0 H748 M686,107.5 H748" class="tz-sheet-grid"/><rect x="686" y="92" width="62" height="62" class="tz-sheet-line"/></g>
+<g class="tz-sheet" data-i="2" data-t="diy_sc" style="--c22:#F4E2EC;--c60:#E0AFCA;--c80:#D694B9;--c100:#CC79A7;--c08:#FBF4F8;--c30:#F0D7E5;--c45:#E8C3D7;--lift:22px"><rect x="676" y="102" width="62" height="62" class="tz-sheet-bg"/><path d="M691.5,102 V164 M707.0,102 V164 M722.5,102 V164 M676,148.5 H738 M676,133.0 H738 M676,117.5 H738" class="tz-sheet-grid"/><rect x="676" y="102" width="62" height="62" class="tz-sheet-line"/></g>
+<g class="tz-sheet" data-i="1" data-t="dinov3_l" style="--c22:#C7E0EE;--c60:#66AAD1;--c80:#338EC1;--c100:#0072B2;--c08:#EBF4F9;--c30:#B2D5E8;--c45:#8CC0DC;--lift:13px"><rect x="666" y="112" width="62" height="62" class="tz-sheet-bg"/><path d="M681.5,112 V174 M697.0,112 V174 M712.5,112 V174 M666,158.5 H728 M666,143.0 H728 M666,127.5 H728" class="tz-sheet-grid"/><rect x="666" y="112" width="62" height="62" class="tz-sheet-line"/></g>
+<g class="tz-sheet" data-i="0" data-t="vggt_omega" style="--c22:#C7EAE0;--c60:#66C5AB;--c80:#33B18F;--c100:#009E73;--c08:#EBF7F4;--c30:#B2E2D5;--c45:#8CD3C0;--lift:4px"><rect x="656" y="122" width="62" height="62" class="tz-sheet-bg"/><path d="M671.5,122 V184 M687.0,122 V184 M702.5,122 V184 M656,168.5 H718 M656,153.0 H718 M656,137.5 H718" class="tz-sheet-grid"/><rect x="656" y="122" width="62" height="62" class="tz-sheet-line"/></g>
+</g>
+<text class="tz-s tz-word" id="tzWord" x="702" y="210" text-anchor="middle" font-style="italic"></text>
+</g>
+<text class="tz-fs" x="407" y="210" text-anchor="middle" font-weight="700" fill="#2B2B2B">Mode embedding space</text>
+<image href="assets/figures/teaser_bg.png" x="16" y="226" width="782" height="281" preserveAspectRatio="none" clip-path="url(#tzPanelClip)"/>
+<rect x="16" y="226" width="782" height="281" rx="7" fill="none" stroke="#9A9A9A" stroke-width="1.76"/>
+<g class="tz-arrows">
+<g class="tz-arrow" data-t="dinov3_l" fill="#6C4AB6" stroke="#6C4AB6"><line x1="407.00" y1="361.00" x2="281.72" y2="292.33" stroke-width="3.18" fill="none"/><path stroke="none" d="M273.36,287.74 L290.69,289.20 L282.00,292.48 L283.91,301.57Z"/></g>
+<g class="tz-arrow" data-t="vggt_omega" fill="#6C4AB6" stroke="#6C4AB6"><line x1="407.00" y1="361.00" x2="532.28" y2="292.33" stroke-width="3.18" fill="none"/><path stroke="none" d="M540.64,287.74 L530.09,301.57 L532.00,292.48 L523.31,289.20Z"/></g>
+<g class="tz-arrow" data-t="siglip2_l" fill="#6C4AB6" stroke="#6C4AB6"><line x1="407.00" y1="361.00" x2="281.72" y2="429.67" stroke-width="3.18" fill="none"/><path stroke="none" d="M273.36,434.26 L283.91,420.43 L282.00,429.52 L290.69,432.80Z"/></g>
+<g class="tz-arrow" data-t="diy_sc" fill="#6C4AB6" stroke="#6C4AB6"><line x1="407.00" y1="361.00" x2="532.28" y2="429.67" stroke-width="3.18" fill="none"/><path stroke="none" d="M540.64,434.26 L523.31,432.80 L532.00,429.52 L530.09,420.43Z"/></g>
+</g>
+<text class="tz-s" transform="translate(473.82 397.63) rotate(28.7)" x="2" y="-13" text-anchor="middle" fill="#6C4AB6">optimize <tspan font-style="italic">z</tspan></text>
+<text class="tz-s" x="407.0" y="456.5" text-anchor="middle" fill="#3B3B3B">mode embedding <tspan font-style="italic">z</tspan> of</text>
+<text class="tz-s" x="407.0" y="481.5" text-anchor="middle" fill="#3B3B3B">one <tspan font-style="italic">conditional</tspan> student</text>
+<g class="tz-teacher" data-t="dinov3_l" style="--tc:#0072B2" tabindex="0" role="button" aria-pressed="false" aria-label="Move z to the DINOv3-L embedding (semantics)">
+<rect class="tz-hit" x="16.1" y="222.3" width="228" height="66" rx="10"/>
+<g transform="translate(216.08 256.35)"><circle class="tz-halo" r="20.3"/><g class="tz-mk"><circle r="11.29" fill="#fff"/><circle r="7.76" fill="#0072B2"/></g></g>
+<text class="tz-s tz-name" x="189.08" y="249.35" text-anchor="end" fill="#2B2B2B">DINOv3-L</text>
+<text class="tz-s tz-task" x="189.08" y="274.35" text-anchor="end" fill="#0072B2" font-style="italic">semantics</text>
+</g>
+<g class="tz-teacher" data-t="vggt_omega" style="--tc:#009E73" tabindex="0" role="button" aria-pressed="false" aria-label="Move z to the VGGT-Omega embedding (geometry)">
+<rect class="tz-hit" x="571.9" y="222.3" width="210" height="66" rx="10"/>
+<g transform="translate(597.92 256.35)"><circle class="tz-halo" r="21.7"/><g class="tz-mk"><circle r="12.7" fill="#fff"/><path d="M0,-9.52 L9.52,0 L0,9.52 L-9.52,0Z" fill="#009E73"/></g></g>
+<text class="tz-s tz-name" x="624.92" y="249.35" text-anchor="start" fill="#2B2B2B">VGGT-Ω</text>
+<text class="tz-s tz-task" x="624.92" y="274.35" text-anchor="start" fill="#009E73" font-style="italic">geometry</text>
+</g>
+<g class="tz-teacher" data-t="siglip2_l" style="--tc:#444444" tabindex="0" role="button" aria-pressed="false" aria-label="Move z to the SigLIP2-L embedding (language)">
+<rect class="tz-hit" x="16.1" y="431.7" width="228" height="66" rx="10"/>
+<g transform="translate(216.08 465.65)"><circle class="tz-halo" r="22.4"/><g class="tz-mk"><circle r="13.41" fill="#fff"/><path d="M-0.00,10.58 L9.16,-5.29 L-9.16,-5.29Z" fill="#444444"/></g></g>
+<text class="tz-s tz-name" x="189.08" y="458.65" text-anchor="end" fill="#2B2B2B">SigLIP2-L</text>
+<text class="tz-s tz-task" x="189.08" y="483.65" text-anchor="end" fill="#444444" font-style="italic">language</text>
+</g>
+<g class="tz-teacher" data-t="diy_sc" style="--tc:#CC79A7" tabindex="0" role="button" aria-pressed="false" aria-label="Move z to the DIY-SC embedding (correspondence)">
+<rect class="tz-hit" x="571.9" y="431.7" width="210" height="66" rx="10"/>
+<g transform="translate(597.92 465.65)"><circle class="tz-halo" r="22.4"/><g class="tz-mk"><circle r="13.41" fill="#fff"/><path d="M0.00,-10.58 L-9.16,5.29 L9.16,5.29Z" fill="#CC79A7"/></g></g>
+<text class="tz-s tz-name" x="624.92" y="458.65" text-anchor="start" fill="#2B2B2B">DIY-SC</text>
+<text class="tz-s tz-task" x="624.92" y="483.65" text-anchor="start" fill="#CC79A7" font-style="italic">correspondence</text>
+</g>
+<path class="tz-ghost" d="M0.00,-14.50 L3.55,-4.89 L13.79,-4.48 L5.74,1.87 L8.52,11.73 L0.00,6.04 L-8.52,11.73 L-5.74,1.87 L-13.79,-4.48 L-3.55,-4.89Z" transform="translate(407.0 361.0)" fill="none" stroke="#6C4AB6" stroke-width="2"/>
+<path id="tzZ" class="tz-z" d="M0.00,-14.50 L3.55,-4.89 L13.79,-4.48 L5.74,1.87 L8.52,11.73 L0.00,6.04 L-8.52,11.73 L-5.74,1.87 L-13.79,-4.48 L-3.55,-4.89Z" transform="translate(407.0 361.0)" fill="#6C4AB6" stroke="#fff" stroke-width="1.76"/>
+<g class="tz-legend">
+<g transform="translate(35.5 537)"><circle r="7.76" fill="#0072B2"/></g>
+<g transform="translate(58.3 537)"><path d="M0,-9.52 L9.52,0 L0,9.52 L-9.52,0Z" fill="#009E73"/></g>
+<g transform="translate(80.2 537)"><path d="M-0.00,10.58 L9.16,-5.29 L-9.16,-5.29Z" fill="#444444"/></g>
+<g transform="translate(102 537)"><path d="M0.00,-10.58 L-9.16,5.29 L9.16,5.29Z" fill="#CC79A7"/></g>
+<text class="tz-s" x="128" y="545" fill="#2B2B2B">Teacher embeddings</text>
+<path d="M0.00,-11.60 L2.84,-3.91 L11.03,-3.58 L4.59,1.49 L6.82,9.38 L0.00,4.83 L-6.82,9.38 L-4.59,1.49 L-11.03,-3.58 L-2.84,-3.91Z" transform="translate(442 537)" fill="#6C4AB6" stroke="#fff" stroke-width="1.4"/>
+<text class="tz-s" x="468" y="545" fill="#2B2B2B">Mode embedding <tspan font-style="italic">z</tspan></text>
+</g>
+</svg>
+<!--/TEASER_SVG-->
+      <div class="teaser-foot">
+        <figcaption><b>One conditional student contains complementary representations.</b> FeatMode is a feature aggregator on a frozen backbone, and its mode embedding selects representations from teachers whose performances vary across downstream tasks.</figcaption>
+        <div class="teaser-ctl"><button type="button" class="playbtn" id="teaserPlay" aria-pressed="true"><svg class="i-pause" viewBox="0 0 12 12"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg><svg class="i-play" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg><span class="lbl">Pause animation</span></button><span class="teaser-hint">Hover or tap a teacher to move <i>z</i></span></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section id="idea">
+  <div class="wrap">
+    <h2>No single frozen encoder is best for every task</h2>
+    <div class="idea-grid">
+      <div class="idea-cards">
+        <div class="card"><h3>Multi-teacher distillation commits early</h3><p>A distilled student emits a single representation and trades off its teachers once, before the downstream task is known.</p></div>
+        <div class="card"><h3>Condition the student on the teacher</h3><p>FeatMode reproduces a different teacher for each mode embedding, so one model provides a family of representations.</p></div>
+        <div class="card"><h3>Downstream task optimization</h3><p>Backbone and aggregator stay frozen. Only the low-dimensional mode embedding is optimized, jointly with the task head.</p></div>
+      </div>
+      <figure class="fig-card radar-card">
+        <img src="assets/figures/radar_main_comparison_text4.svg" alt="Radar chart of Ours-L conditioned per task against DINOv3-L, VGGT-Omega, DIY-SC and SigLIP2-L.">
+        <figcaption><b>FeatMode captures complementary teacher representations.</b> No single teacher is best on all tasks. With the mode embedding optimized per task, FeatMode approaches the best teacher on most tasks.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>Teacher-conditioned distillation</h2>
+    <figure class="fig-card">
+      <img src="assets/figures/method_steerable_distillation.svg" alt="Method overview: frozen backbone, conditional feature aggregator, mode embeddings, linear projections and losses against frozen teachers.">
+      <figcaption><b>Teacher-conditioned distillation.</b> A feature aggregator on top of a frozen backbone combines several backbone layers into the representation <i>R</i><sub>θ</sub>(<i>x</i>, <i>z<sub>c</sub></i>), conditioned on the mode embedding <i>z<sub>c</sub></i> of a teacher <i>c</i>.</figcaption>
+    </figure>
+    <div class="agg-grid">
+      <figure class="fig-card">
+        <img src="assets/figures/method_aggregator_v2.svg" alt="Feature aggregator: an MLP expands z into conditioning tokens u(z), layer attention with an aggregation token combines four backbone layers, spatial attention mixes positions.">
+      </figure>
+      <div class="card">
+        <h3>Feature aggregator</h3>
+        <p>Layer attention combines four frozen backbone layers at every position, and spatial attention mixes positions. The mode embedding <i>z</i> conditions every block through cross-attention, so changing <i>z</i> only re-runs the aggregator.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="explore">
+  <div class="wrap">
+    <h2>One student captures complementary features </h2>
+    <figure class="fig-card side-fig">
+      <img src="assets/figures/steering_cosine.png" alt="Cosine similarity maps of the fixed student and of Ours-L with the DINOv3-L, DIY-SC and VGGT-Omega embeddings for a toy taxi.">
+      <figcaption><b>The conditional representation captures complementary representations.</b> Cosine feature similarity between the marked patch and all other patches. While the fixed student commits to one representation, the conditional student captures various representations.</figcaption>
+    </figure>
+    <div class="viewer-card">
+      <div id="viewer"></div>
+      <p class="hint">Keys <kbd>1</kbd>–<kbd>5</kbd> switch the mode embedding, <kbd>←</kbd> <kbd>→</kbd> the image (click the viewer first).</p>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Linear probing across tasks</h2>
+    <div class="fig-card">
+      <div class="tabs" role="tablist"><button type="button" data-size="L" class="on">ViT-L</button><button type="button" data-size="B">ViT-B</button></div>
+      <div class="table-wrap"><table class="res" id="restable"></table></div>
+      <div class="legend" id="legend"></div>
+      <figcaption>Frozen representations are evaluated with a linear probe, or head-free for SPair-71k and NAVI.</figcaption>
+    </div>
+    <div class="grid2" style="margin-top:22px">
+      <figure class="fig-card">
+        <img src="assets/figures/task_plane_grid.png" alt="Task performance over a 2D slice of the mode embedding space for semantics, geometry and correspondence.">
+        <figcaption><b>Different tasks need different representations.</b> We measure task performance on a 15×15 grid over a 2D slice of the mode embedding space. The performance varies depending on the selected representation.</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="assets/figures/low_sample_steering.svg" alt="SPair-71k PCK over the number of labeled keypoints, with and without conditioning.">
+        <figcaption><b>Optimizing the mode embedding from few labeled keypoints.</b> SPair-71k performance after optimizing the embedding from a random initialization, averaged over ten seeds. While the performance of the fixed student (without conditioning) remains nearly constant, the conditional student (with conditioning) improves with more labeled keypoints.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap" style="max-width:920px">
+    <h2>Overview video</h2>
+    <div class="video" id="videoWrap">
+      <video controls preload="none" poster="assets/video/featmode_video_poster.jpg"><source src="assets/video/featmode_video.mp4" type="video/mp4"></video>
+      <div class="note">The video could not be loaded</div>
+    </div>
+  </div>
+</section>
+
+<section id="bibtex">
+  <div class="wrap" style="max-width:920px">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('bibtext').innerText);this.textContent='Copied'">Copy</button>
+<pre id="bibtext">
+@article{duenkel2026featmode,
+  title   = {FeatMode: Conditional Distillation of Visual Representations},
+  author  = {D{\"u}nkel, Olaf and Araslanov, Nikita and Theobalt, Christian
+             and Rupprecht, Christian and Kortylewski, Adam},
+  journal = {XXXXXX},
+  year    = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Photo credits are shown with each image.</div></footer>
+
+<script src="assets/featmode.js"></script>
+<script src="assets/teaser.js"></script>
+<script>
+  const FM = window.FeatMode
+  FM.mountViewer(document.getElementById('viewer'), { photo: 'macaw', teacher: 'dinov3_l', interval: 1800 })
+
+  // Results table from the shared Tab. 1 data, with a ViT-L / ViT-B switch.
+  const mkSpan = id => { const t = FM.teachers.find(x => x.id === id); return `<span class="mk" style="color:${t.color}" title="${t.name}">${t.marker}</span>` }
+  const groups = [['Semantics', 1], ['Geometry', 2], ['Correspondence', 2], ['Language', 1]]
+  function renderTable(size) {
+    const grp = `<tr class="grp"><th></th><th></th>${groups.map(([g, n]) => `<th colspan="${n}"><span>${g}</span></th>`).join('')}</tr>`
+    const cols = `<tr class="cols"><th>Representation</th><th>Params</th>${FM.tasks.map(t => `<th>${t.name}<small>${t.metric} ${t.higher ? '↑' : '↓'}</small></th>`).join('')}</tr>`
+    const rows = FM.table[size].map(r => {
+      const cls = []
+      if (r.gap) cls.push('gap')
+      if (r.kind === 'best') cls.push('best')
+      if (r.kind === 'oursHead') {
+        cls.push('ours', 'ours-head')
+        const from = `<span class="from">(${r.backbone} ← ${r.from.map(mkSpan).join('')})</span>`
+        return `<tr class="${cls.join(' ')}"><td><b>${r.name}</b> ${from}</td><td>${r.params}</td>${'<td></td>'.repeat(FM.tasks.length)}</tr>`
+      }
+      if (r.kind === 'ours') cls.push('ours', 'ours-sub')
+      const name = r.teacher ? `${r.name} ${mkSpan(r.teacher)}` : r.name
+      const cells = r.v.map((v, i) => {
+        const c = (r.b || []).includes(i) ? 'b' : (r.u || []).includes(i) ? 'u' : ''
+        const mk = r.mk ? mkSpan(r.mk[i]) : ''
+        const pub = r.pub && r.pub[i] ? `<span class="pub">(${r.pub[i]})</span>` : ''
+        return `<td>${mk}<span class="${c}">${v}</span>${pub}</td>`
+      }).join('')
+      return `<tr class="${cls.join(' ')}"><td>${name}</td><td>${r.params || ''}</td>${cells}</tr>`
+    }).join('')
+    document.getElementById('restable').innerHTML = `<thead>${grp}${cols}</thead><tbody>${rows}</tbody>`
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b))
+    renderTable(b.dataset.size)
+  }))
+  renderTable('L')
+  document.getElementById('legend').innerHTML = FM.teachers.map(t => `<span>${mkSpan(t.id)} ${t.name}</span>`).join('')
+
+  document.querySelector('#videoWrap source').addEventListener('error', () => document.getElementById('videoWrap').classList.add('missing'))
+</script>
+</body>
+</html>
